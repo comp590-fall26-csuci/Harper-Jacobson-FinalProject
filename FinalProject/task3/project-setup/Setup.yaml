@@ -1,0 +1,42 @@
+- name: Setup Mealie Dev Environment
+  hosts: devhosts
+  become: true
+
+  tasks:
+    - name: Install Dependencies
+      apt:
+        name: 
+          - build-essential
+          - pkg-config
+          - libldap2-dev
+          - libsasl2-dev
+          - libssl-dev
+          - libffi-dev
+          - extrepo
+        state: present
+        update_cache: yes
+
+    - name: Enable Mise in extrepo
+      command: sudo extrepo enable mise
+ 
+    - name: Install Mise
+      apt:
+        name: mise
+        state: present
+        update_cache: yes
+
+    - name: Install Mise Script
+      shell: |
+        mise install
+        mise run setup
+
+    - name: Create .env file
+      copy:
+        dest: .env
+        force: false
+        mode: '0644'
+        content: |
+          USDA_API_KEY={{USDA_API_KEY}}
+          DEFAULT_EMAIL={{DEFAULT_EMAIL}}
+          DEFAULT_PASSWORD={{DEFAULT_PASSWORD}}
+
