@@ -11,7 +11,7 @@ containerised its development environment, and shipped a new feature through tha
 pipeline to a tagged release.
 
 This repository is the combined record. Each of us also has an individual branch here
-holding our own commit history, so authorship is visible per person.
+holding our own commit history, so authorship is visible per person. The branches are full snapshots of our individual class repos. 
 
 ---
 
