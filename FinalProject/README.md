@@ -56,6 +56,14 @@ host a repository whose test suite needs several gigabytes.
 
 ## Task 1 — Build and run from source
 
+### Initial Testing
+
+Initial local testing of Mealie was completed by running Mealie through the docker compose.
+This used the docker container from Mealie's docker hub and a locally built docker compose
+file.  From there we moved to fully building it locally using Mise.
+
+### Building through Mise
+
 Built on Debian 13 with the toolchain pinned by the project's own `mise.toml`:
 Python 3.14.10, Node 26, pnpm 12.22.0, uv 0.13.9.
 
@@ -141,6 +149,14 @@ records end to end. The recording includes a second consecutive run finishing at
 ---
 
 ## Task 3 — Containerised dev environment and a new feature
+
+### Production Environment Setup
+
+We created an Ansible Playbook to create a working environment for the user.
+This installs all of the dependencies needed to build and run the program
+with Mise.  It also creates a .env file that includes the default user name,
+password, and USDA API key.  These variables are setup in the hosts.ini file
+and copied into the .env file when you run the playbook.
 
 ### The feature
 
