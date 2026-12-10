@@ -10,8 +10,7 @@ source, mirrored it onto a self-hosted Gitea forge with a working CI/CD pipeline
 provisioned a reproducible development environment with Ansible, and shipped a new feature through that
 pipeline to a tagged release.
 
-This repository is the combined record. Each of us also has an individual branch here
-holding our own commit history, so authorship is visible per person. The branches are full snapshots of our individual class repos. 
+This repository is the combined record. Everything is on `main`, in `FinalProject/`. Both of us committed directly. 
 
 ---
 
@@ -21,11 +20,13 @@ holding our own commit history, so authorship is visible per person. The branche
 | --- | --- | --- | --- |
 | **1** | Download, build and run an open-source project from source; document deviations from the project's own instructions | `FinalProject/task1/` | `task1-build.cast`, `task1-run.cast` (asciinema), `task1-mealie-running.mp4`, and the Task 1 section of `FinalProject/DEVIATIONS.md` |
 | **2** | Host a mirror on a self-hosted forge with a runner; Actions that build, run and test on pull requests; merges blocked on failure; reproducible with Ansible | `FinalProject/ansible/`, `FinalProject/task2/` | `vps-playbook.yml` (two plays: forge and runner), branch-protection screenshots, blocked and allowed merge screenshots, and `task2-ansible-rebuild.cast` — a full rebuild onto a bare droplet ending with a second run at `changed=0` |
-| **3** | Reproducible development environment; add a new feature; push it through CI/CD; create a release | `FinalProject/task3/`, `FinalProject/task3-docker/` | Docker development environment; nine pipeline screenshots across three pull requests; feature screenshots; the release page for `v3.31.0-macrocalc.1` |
-| **4** | Presentation documenting the work, including an SDLC slide | `FinalProject/task4/` | Slide deck as presented |
+| **3** | Reproducible development environment that builds, runs and tests the software; a new feature; a pull request showing CI/CD working, with screenshots of each stage; a release, recorded | `FinalProject/task3/` | `project-setup/` — Ansible playbook, inventory, `Task3Ansible.cast` and a screenshot of Mealie running after the provisioned build; nine pipeline screenshots across three pull requests; `task3_10_release.png`; `task3-feature-demo.mp4` of the feature working; `feature-source/` with the code and the CI workflow |
+| **4** | Presentation documenting the work, with an SDLC slide | `FinalProject/task4/` | Slide deck as presented, in `.pptx` and `.pdf` |
 
 `FinalProject/DEVIATIONS.md` is the main written deliverable: every dependency,
 challenge and resolution across all four tasks, with causes and fixes.
+`FinalProject/README.md` is the detailed walkthrough of the system and how to reproduce
+it.
 
 ---
 
@@ -49,29 +50,17 @@ place where a quiet mistake produces plausible, wrong numbers. Shipped as three 
 requests, each through the full pipeline, then tagged and released as
 `v3.31.0-macrocalc.1`.
 
----
-
-## Repository layout
-
-| Branch | Contents |
-| --- | --- |
-| `main` | The combined deliverables: everything above, in one place |
-| `dana` | Dana Harper's individual repository history |
-| `josh` | Josh Jacobson's individual repository history |
-
-The two individual branches carry each author's own commits. Files copied onto `main`
-carry whoever assembled them, so the branches are the authoritative record of who wrote
-what.
 
 ---
 
 ## Contributions
 
-**Dana Harper** — Task 1 source build and documentation; Task 2 in full (Gitea forge on
-a DigitalOcean droplet with Caddy and Let's Encrypt, Gitea Runner on a Debian VM, the
-CI workflow, branch protection, and the two-play Ansible playbook that provisions both
-machines from bare metal); the MacroCalc feature, backend and frontend, with its tests
-and release.
+**Dana Harper** — Task 1 source build and documentation; Task 2 in full: the Gitea forge
+on a DigitalOcean droplet with Caddy and Let's Encrypt, the Gitea Runner on a Debian VM,
+the CI workflow, branch protection, and the two-play Ansible playbook that provisions
+both machines from bare metal; the MacroCalc feature, backend and frontend, with its
+tests and release. Individual repository:
+[Dana_Harper](https://github.com/comp590-fall26-csuci/Dana_Harper).
 
 **Josh Jacobson** — Task 1 initial testing using docker compose to build and run the
 mealie environment using their docker files from docker hub.  This allowed the initial
@@ -95,18 +84,23 @@ sudo apt install -y build-essential pkg-config \
     libldap2-dev libsasl2-dev libssl-dev libffi-dev curl git
 ```
 
-Then mise provides the pinned toolchain (Python 3.14.10, Node 26, pnpm 12.22.0, uv
-0.13.9), and `mise run py` and `mise run ui` start the backend and frontend. Or use the
-Docker environment in `FinalProject/task3-docker/`, which is the point of that
-deliverable.
+**The development environment** — the Ansible route, which handles the prerequisites for
+you:
+```bash
+cd FinalProject/task3/project-setup
+# fill in USDA_API_KEY, DEFAULT_EMAIL and DEFAULT_PASSWORD in hosts.ini
+ansible-playbook -i hosts.ini Setup.yaml
+```
+Then `mise run py` and `mise run ui` start the backend on port 9000 and the frontend on
+3000. The USDA key is free from [api.data.gov/signup](https://api.data.gov/signup);
+without it the two endpoints return HTTP 501 with an explanatory message rather than
+failing obscurely.
 
 **The infrastructure** rebuilds from nothing:
-
 ```bash
 cd FinalProject/ansible
 ansible-playbook -i vps-hosts.ini vps-playbook.yml --ask-vault-pass
 ```
-
 Credentials are in an `ansible-vault` encrypted file, so the vault password is required.
 No snapshots were taken of the forge: the playbook is the backup, and
 `task2-ansible-rebuild.cast` records it rebuilding a bare droplet end to end.
