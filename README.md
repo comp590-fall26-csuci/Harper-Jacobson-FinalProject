@@ -73,10 +73,13 @@ CI workflow, branch protection, and the two-play Ansible playbook that provision
 machines from bare metal); the MacroCalc feature, backend and frontend, with its tests
 and release.
 
-**Josh Jacobson** — Task 3's reproducible development environment: a standalone Docker
-Compose setup adapted from Mealie's devcontainer, which removes the undocumented host
-prerequisites that cost us time on three separate machines; review of the CI pipeline
-design.
+**Josh Jacobson** — Task 1 initial testing using docker compose to build and run the
+mealie environment using their docker files from docker hub.  This allowed the initial
+exploration of the software and gave us an understand of how it worked and where our new
+feature should be added.
+Task 3's reproducible development environment: an ansible playbook
+that installs all of the dependencies of mealie and prepares it to be built and run using
+Mise. It also creates an .env file using variables set within the hosts.ini
 
 ---
 
